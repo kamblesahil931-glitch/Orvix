@@ -12,6 +12,12 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -39,7 +45,10 @@ jobs:
               f"android.ndk_path = {os.environ['ANDROID_HOME']}/ndk/25.1.8937393\n"
               "android.skip_update = True\n\n"
           )
-          spec.write_text(contents.replace("[buildozer]", settings + "[buildozer]", 1))
+          app_section = "[app]\n"
+          if app_section not in contents:
+              raise SystemExit("buildozer.spec is missing its [app] section")
+          spec.write_text(contents.replace(app_section, app_section + settings, 1))
           PY
 
       - name: Build debug APK
