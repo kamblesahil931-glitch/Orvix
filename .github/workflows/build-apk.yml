@@ -12,6 +12,11 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 ndk;25.1.8937393'
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -19,6 +24,23 @@ jobs:
           python3 -m pip install --user --upgrade pip setuptools wheel
           python3 -m pip install --user buildozer cython==0.29.36
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Pin Buildozer to installed Android SDK packages
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          spec = Path("buildozer.spec")
+          contents = spec.read_text()
+          settings = (
+              f"android.sdk_path = {os.environ['ANDROID_HOME']}\n"
+              f"android.ndk = 25b\n"
+              f"android.ndk_path = {os.environ['ANDROID_HOME']}/ndk/25.1.8937393\n"
+              "android.skip_update = True\n\n"
+          )
+          spec.write_text(contents.replace("[buildozer]", settings + "[buildozer]", 1))
+          PY
 
       - name: Build debug APK
         run: buildozer android debug
