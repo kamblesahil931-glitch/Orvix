@@ -5,7 +5,7 @@ package.domain = com.orvix.ai
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas
 version = 1.0.0
-requirements = python3,kivy,requests
+requirements = python3,kivy,requests,charset-normalizer==3.3.2
 orientation = portrait
 fullscreen = 0
 android.permissions = INTERNET
